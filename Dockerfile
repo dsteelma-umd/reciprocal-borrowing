@@ -19,8 +19,12 @@ FROM httpd:2.4.69-trixie
 ARG RUBY_VERSION=3.4.7
 
 # Install Shibboleth SP
+# "libsaml13" dependency is only needed for the security update to fix
+# CVE-2026-145755 and can be removed once the base image provides
+# v3.3.1-2+deb13u1 or later (see LIBITD-2782)
 RUN apt-get update && apt-get install -y \
     libapache2-mod-shib \
+    libsaml13 \
     && apt-get clean
 
 # Install Ruby
