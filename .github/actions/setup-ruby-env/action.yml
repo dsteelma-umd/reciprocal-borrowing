@@ -1,0 +1,22 @@
+name: Set up Ruby environment
+description: Extracts major.minor from .ruby-version and configures Ruby with Bundler caching
+
+inputs:
+  bundler-cache:
+    description: Whether to run bundle install and cache gems
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Extract Ruby major.minor from .ruby-version
+      id: ruby-minor
+      shell: bash
+      run: echo "version=$(sed -E 's/^ruby-//' .ruby-version | tr -d '[:space:]' | cut -d. -f1,2)" >> "$GITHUB_OUTPUT"
+
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: ${{ steps.ruby-minor.outputs.version }}
+        bundler-cache: ${{ inputs.bundler-cache }}
